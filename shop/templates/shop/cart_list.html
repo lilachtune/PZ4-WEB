@@ -1,0 +1,46 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Список корзин</title>
+    <link rel="stylesheet" href="{% static 'shop/style.css' %}">
+</head>
+<body>
+    <h1>Список корзин</h1>
+
+    <div class="cart-list">
+        {% for cart in carts %}
+            <div class="cart-card {% if not cart.is_active %}cart-inactive{% endif %}">
+                <h2>Корзина #{{ cart.id }} — {{ cart.customer.full_name }}</h2>
+                <div class="cart-meta">
+                    Дата создания: {{ cart.created_at }}
+                    &nbsp;|&nbsp;
+                    Статус:
+                    <span class="status status-{{ cart.status }}">{{ cart.get_status_display }}</span>
+                </div>
+
+                <strong>Товары:</strong>
+                {% if cart.items.all %}
+                    <ul class="product-list">
+                        {% for item in cart.items.all %}
+                            <li>{{ item.product.name }} — {{ item.quantity }} шт. x {{ item.product.price }} ₽</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>В корзине пока нет товаров.</p>
+                {% endif %}
+
+                <!-- Блок с вычисляемыми полями -->
+                <div class="cart-summary">
+                    Суммарное количество единиц товара: <strong>{{ cart.total_quantity }}</strong>
+                    &nbsp;|&nbsp;
+                    Итоговая стоимость: <strong>{{ cart.total_price }} ₽</strong>
+                </div>
+            </div>
+        {% empty %}
+            <p>Корзин пока нет.</p>
+        {% endfor %}
+    </div>
+</body>
+</html>
